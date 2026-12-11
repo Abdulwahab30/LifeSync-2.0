@@ -140,26 +140,16 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// What the widget shows: totals, the latest three expenses and the four
-  /// categories used most in the last 60 days (padded with the first ones).
+  /// What the widget shows: totals, a 7-day chart (oldest first, minor
+  /// units) and the latest three expenses.
   Map<String, Object> widgetData(DateTime now) {
-    final since = addDays(now, -60);
-    final uses = <String, int>{};
-    for (final e in expenses) {
-      if (e.occurredAt.isBefore(since)) break;
-      uses[e.categoryId] = (uses[e.categoryId] ?? 0) + 1;
-    }
-    final ids = <String>{
-      ...(uses.keys.toList()..sort((a, b) => uses[b]!.compareTo(uses[a]!))),
-      ...categories.map((c) => c.id),
-    }.where((id) => categories.any((c) => c.id == id)).take(4);
+    final week = [for (var i = 6; i >= 0; i--) totalOf(inPeriod(expenses, Period(addDays(now, -i), addDays(now, -i + 1))))];
     return {
-      'today': fmt.money(totalOf(inPeriod(expenses, Period(dayOf(now), addDays(now, 1))))),
+      'today': fmt.money(week.last),
       'month': fmt.money(totalOf(inPeriod(expenses, Period.month(now)))),
+      'week': week,
+      'weekTotal': fmt.money(week.fold(0, (a, b) => a + b)),
       'recent': [for (final e in expenses.take(3)) '${e.title} · ${fmt.money(e.amount)}'],
-      'cats': [
-        for (final id in ids) {'id': id, 'name': categoryName(id)},
-      ],
     };
   }
 

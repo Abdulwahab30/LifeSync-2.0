@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Add an expense in one tap. Make it taller to see totals and recent expenses.</string>
+    <string name="widget_description">Add an expense in one tap and see the last 7 days. Make it taller for totals and recent expenses.</string>
 
-    <style name="WidgetChip">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">36dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginStart">6dp</item>
-        <item name="android:background">@drawable/widget_chip</item>
-        <item name="android:gravity">center</item>
-        <item name="android:paddingHorizontal">8dp</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:textColor">#F1F2EC</item>
-        <item name="android:textSize">13sp</item>
-    </style>
 
     <style name="WidgetStat">
         <item name="android:layout_width">0dp</item>

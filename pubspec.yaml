@@ -81,5 +81,10 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/logo with bg.png"
+  image_path: "assets/icon.png"
   remove_alpha_ios: true
+  # Adaptive icon: the phone crops it to its own shape (circle, squircle...).
+  adaptive_icon_background: "#0F100D"
+  adaptive_icon_foreground: "assets/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon_foreground.png"
+  adaptive_icon_foreground_inset: 0 # padding is already in the PNG
