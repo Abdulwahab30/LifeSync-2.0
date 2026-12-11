@@ -4,17 +4,17 @@ import 'package:lifesync/domain/analytics.dart';
 
 var _n = 0;
 Expense e(DateTime at, int amount, {String cat = 'food', String title = 'x', PaymentMethod? pm, String? notes}) => Expense(
-      id: '${_n++}',
-      amount: amount,
-      title: title,
-      categoryId: cat,
-      occurredAt: at,
-      hasTime: true,
-      notes: notes,
-      paymentMethod: pm,
-      createdAt: at,
-      updatedAt: at,
-    );
+  id: '${_n++}',
+  amount: amount,
+  title: title,
+  categoryId: cat,
+  occurredAt: at,
+  hasTime: true,
+  notes: notes,
+  paymentMethod: pm,
+  createdAt: at,
+  updatedAt: at,
+);
 
 void main() {
   final now = DateTime(2026, 10, 10, 21);

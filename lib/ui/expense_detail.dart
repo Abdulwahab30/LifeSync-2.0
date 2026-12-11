@@ -42,6 +42,7 @@ class _ExpenseDetail extends StatelessWidget {
     await app.deleteExpense(expense.id);
     messenger.showSnackBar(SnackBar(
       content: Text('Deleted ${expense.title}'),
+      persist: false, // Flutter keeps action snackbars on screen by default
       action: SnackBarAction(label: 'Undo', onPressed: () => app.saveExpense(expense)),
     ));
   }

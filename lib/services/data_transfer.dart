@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/models.dart';
+import 'native.dart';
 
 enum ExportFormat { csv, json }
 
@@ -25,14 +26,7 @@ Future<void> exportExpenses({
   final file = File(p.join(dir.path, '$name.${format.name}'));
   await file.writeAsString(switch (format) {
     ExportFormat.csv => _csv(expenses, categories, currency),
-    ExportFormat.json => const JsonEncoder.withIndent('  ').convert({
-        'app': 'LifeSync',
-        'version': 1,
-        'exportedAt': DateTime.now().toIso8601String(),
-        'currency': currency.code,
-        'categories': [for (final c in categories) c.toMap()],
-        'expenses': [for (final e in expenses) e.toMap()],
-      }),
+    ExportFormat.json => backupJson(expenses, categories, currency),
   });
   await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: 'LifeSync – $label'));
 }
@@ -62,12 +56,20 @@ String _csv(List<Expense> list, List<Category> cats, Currency c) {
   return rows.map((r) => r.map(cell).join(',')).join('\n');
 }
 
-/// Lets the user pick a LifeSync JSON backup. Returns null if cancelled.
+String backupJson(List<Expense> expenses, List<Category> categories, Currency currency) => const JsonEncoder.withIndent('  ').convert({
+  'app': 'LifeSync',
+  'version': 1,
+  'exportedAt': DateTime.now().toIso8601String(),
+  'currency': currency.code,
+  'categories': [for (final c in categories) c.toMap()],
+  'expenses': [for (final e in expenses) e.toMap()],
+});
+
+typedef Backup = (List<Category>, List<Expense>);
+
 /// Throws [FormatException] for files that aren't LifeSync backups.
-Future<(List<Category>, List<Expense>)?> pickBackup() async {
-  final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
-  if (files.isEmpty) return null;
-  final data = jsonDecode(await files.first.xFile.readAsString());
+Backup parseBackup(String text) {
+  final data = jsonDecode(text);
   if (data is! Map || data['app'] != 'LifeSync' || data['expenses'] is! List) {
     throw const FormatException('This file is not a LifeSync backup.');
   }
@@ -75,3 +77,28 @@ Future<(List<Category>, List<Expense>)?> pickBackup() async {
   final items = [for (final m in data['expenses'] as List) Expense.fromMap(Map.from(m))];
   return (cats, items);
 }
+
+/// Lets the user pick a LifeSync JSON backup anywhere the system picker
+/// reaches (Downloads, Google Drive, ...). Returns null if cancelled.
+Future<Backup?> pickBackup() async {
+  final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
+  if (files.isEmpty) return null;
+  return parseBackup(await files.first.xFile.readAsString());
+}
+
+const _autoPrefix = 'lifesync-backup-';
+const _keepAuto = 14;
+
+/// Writes today's backup into the backup folder (one file per day, the
+/// newest 14 kept). Older daily files are deleted.
+Future<void> writeAutoBackup(String folder, String json) async {
+  await Native.write(folder, '$_autoPrefix${DateFormat('yyyy-MM-dd').format(DateTime.now())}.json', json);
+  final auto = (await listBackups(folder)).where((b) => b.name.startsWith(_autoPrefix)).toList();
+  for (final old in auto.skip(_keepAuto)) {
+    await Native.delete(old.uri);
+  }
+}
+
+/// Every .json in the folder, newest first.
+Future<List<({String name, String uri, DateTime modified})>> listBackups(String folder) async =>
+    (await Native.list(folder))..sort((a, b) => b.modified.compareTo(a.modified));

@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'core/theme.dart';
 import 'data/models.dart';
+import 'services/native.dart';
 import 'state/app_state.dart';
 import 'ui/onboarding.dart';
 import 'ui/shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Native.init();
   final state = await AppState.load();
+  state.sync(); // widget may still hold data from before an update
   runApp(AppScope(state: state, child: const LifeSyncApp()));
 }
 

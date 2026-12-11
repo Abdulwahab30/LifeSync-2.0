@@ -79,7 +79,11 @@ assets/                Logo and Inter font family
 
 ## Data and privacy
 
-Everything lives locally: expenses and categories in a SQLite database, preferences in shared preferences. There is no account, server or analytics. Data leaves the device only when you export it.
+Everything lives locally: expenses and categories in a SQLite database, preferences in shared preferences. There is no account, server or analytics. Data leaves the device only when you export it, or into the folder you pick for automatic backup. The only network request is the update check against this repo's GitHub releases.
+
+### Automatic backup (Android)
+
+Settings → Data → *Automatic backup* asks for a folder (e.g. `Documents/LifeSync`). A second after any change the app writes `lifesync-backup-YYYY-MM-DD.json` there (one per day, newest 14 kept). The folder survives uninstalling: after a reinstall, *Restore from backup* (also offered on the first screen) → *Choose backup folder* → pick the same folder and the backups are listed. Google Drive can't be picked as a folder; share a JSON export to Drive instead and use *Browse files* to restore it.
 
 ### Backup format
 
@@ -98,6 +102,33 @@ The JSON export is the full-fidelity backup:
 
 CSV columns: `Date, Time, Title, Category, Amount, Currency, Payment method, Recurring, Notes`.
 
+## Home-screen widget (Android)
+
+Long-press the home screen → Widgets → LifeSync. One row tall: a **+** button and your four most-used categories; tapping one opens *Add expense* with that category picked. Two or more rows: also today's and this month's totals and the three latest expenses.
+
+## Releasing
+
+The app checks `releases/latest` of this GitHub repo on launch (and from Settings → About) and offers to download the newer APK.
+
+One-time setup:
+
+1. Create a release key and keep it safe — losing it means users must uninstall to update:
+   `keytool -genkey -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+2. For local release builds, put the key at `android/app/upload.jks` and create `android/key.properties` (both are git-ignored):
+   ```
+   storeFile=upload.jks
+   storePassword=…
+   keyAlias=upload
+   keyPassword=…
+   ```
+3. For GitHub builds, add repo secrets `KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+
+Each release: bump `version:` in `pubspec.yaml` (the number after `+` must go up), commit, then tag and push — `.github/workflows/release.yml` builds the signed APK and publishes the release:
+
+```bash
+git tag v1.1.0 && git push origin main v1.1.0
+```
+
 ## Version
 
-`1.0.0+1` (see `pubspec.yaml`). The package is private (`publish_to: none`).
+`1.1.0+2` (see `pubspec.yaml`). The package is private (`publish_to: none`).

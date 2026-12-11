@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/theme.dart';
+import '../services/native.dart';
+import '../services/updater.dart';
 import '../state/app_state.dart';
 import 'analytics.dart';
 import 'expense_form.dart';
@@ -37,12 +39,29 @@ class _ShellState extends State<Shell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _reminderTap.addListener(_onReminderTap);
       _onReminderTap();
+      Native.addExpense.addListener(_onWidgetTap);
+      _onWidgetTap();
+      _checkUpdate();
     });
+  }
+
+  void _onWidgetTap() {
+    final id = Native.addExpense.value;
+    if (id == null || !mounted) return;
+    Native.addExpense.value = null;
+    final known = AppScope.read(context).categories.any((c) => c.id == id);
+    openExpenseForm(context, categoryId: known ? id : null);
+  }
+
+  Future<void> _checkUpdate() async {
+    final u = await checkForUpdate();
+    if (u != null && mounted) showUpdateDialog(context, u);
   }
 
   @override
   void dispose() {
     _reminderTap.removeListener(_onReminderTap);
+    Native.addExpense.removeListener(_onWidgetTap);
     super.dispose();
   }
 
@@ -184,3 +203,28 @@ class _AddButton extends StatelessWidget {
     );
   }
 }
+
+Future<void> showUpdateDialog(BuildContext context, Update u) => showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('LifeSync ${u.version} is available'),
+        content: SingleChildScrollView(
+          child: Text(
+            [
+              if (u.notes.isNotEmpty) u.notes,
+              'Download the update, then open it to install. Your expenses stay as they are.',
+            ].join('\n\n'),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Native.openUrl(u.url);
+            },
+            child: const Text('Download'),
+          ),
+        ],
+      ),
+    );

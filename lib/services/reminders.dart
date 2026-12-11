@@ -29,19 +29,14 @@ class Reminders {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_lifesync'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestBadgePermission: false,
-          requestSoundPermission: false,
-        ),
+        iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       ),
       onDidReceiveNotificationResponse: (r) {
         if (r.payload == _payload) openAddExpense.value = true;
       },
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp == true &&
-        launch?.notificationResponse?.payload == _payload) {
+    if (launch?.didNotificationLaunchApp == true && launch?.notificationResponse?.payload == _payload) {
       openAddExpense.value = true;
     }
   }
@@ -54,9 +49,10 @@ class Reminders {
               ?.requestNotificationsPermission() ??
           false;
     }
-    return await _plugin
-            .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-            ?.requestPermissions(alert: true, sound: true) ??
+    return await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
+          alert: true,
+          sound: true,
+        ) ??
         false;
   }
 

@@ -12,6 +12,11 @@ class SettingsStore {
         ),
       );
 
+  /// Folder (SAF tree URI) that receives automatic daily backups, or null.
+  String? get backupFolder => _prefs.getString('backupFolder');
+  Future<void> setBackupFolder(String? uri) =>
+      uri == null ? _prefs.remove('backupFolder') : _prefs.setString('backupFolder', uri);
+
   Settings load() {
     const d = Settings();
     final days = _prefs.getStringList('reminderDays');
